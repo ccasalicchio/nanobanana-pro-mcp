@@ -480,15 +480,19 @@ def main():
     parser = argparse.ArgumentParser(description="Nano Banana Pro MCP Server")
     parser.add_argument("--api-key", required=True, help="API key for the image generation service")
     parser.add_argument("--base-url", required=True, help="Base URL for the image generation API")
-    parser.add_argument("--model", default="gemini-3-pro-image", help="Model to use for image generation")
+    parser.add_argument("--model", default="gemini-3-pro-image-preview", help="Model to use for image generation")
 
     args = parser.parse_args()
+
+    # Strip any trailing version path segment (e.g. /v1beta) so the
+    # google-generativeai library can append its own without doubling it.
+    base_url = re.sub(r'/v\d+\w*/?$', '', args.base_url.rstrip('/'))
 
     # Configure the genai library with custom endpoint
     genai.configure(
         api_key=args.api_key,
         transport='rest',
-        client_options={'api_endpoint': args.base_url}
+        client_options={'api_endpoint': base_url}
     )
 
     # Initialize model
